@@ -1,0 +1,6 @@
+{
+  "name": "MKmart",
+  "description": "MKmart storefront, inventory tracker, camera barcode POS counter billing, PDF receipts, GST CSV reports, Udhari Khata, and wholesale Vyapari dues manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

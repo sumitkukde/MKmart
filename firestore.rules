@@ -1,0 +1,239 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // 1. Store Profile Schema Validator
+    function isValidStoreProfile(data, userId) {
+      return data.userId == userId &&
+        data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80 &&
+        data.setupCompleted is bool &&
+        isOptionalString(data, 'tagline', 140) &&
+        isOptionalString(data, 'ownerName', 80) &&
+        isOptionalString(data, 'phoneNumber', 20) &&
+        isOptionalString(data, 'addressLine1', 200) &&
+        isOptionalString(data, 'cityPincode', 140) &&
+        isOptionalString(data, 'gstin', 32) &&
+        isOptionalString(data, 'upiId', 100) &&
+        isOptionalString(data, 'openHours', 100) &&
+        isOptionalString(data, 'receiptFooter', 240) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // 2. Product Schema Validator
+    function isValidProduct(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.mrp is number && data.mrp >= 0 && data.mrp <= 10000000 &&
+        data.sellPrice is number && data.sellPrice >= 0 && data.sellPrice <= 10000000 &&
+        data.wholesaleCost is number && data.wholesaleCost >= 0 && data.wholesaleCost <= 10000000 &&
+        data.stock is int && data.stock >= 0 && data.stock <= 1000000 &&
+        data.minStock is int && data.minStock >= 1 && data.minStock <= 100000 &&
+        data.gstRate is number && data.gstRate >= 0 && data.gstRate <= 28 &&
+        isOptionalString(data, 'brand', 80) &&
+        isOptionalString(data, 'unit', 50) &&
+        isOptionalString(data, 'dealTag', 50) &&
+        isOptionalString(data, 'barcode', 64) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // 3. Sale Schema Validator
+    function isValidSale(data, userId) {
+      return data.userId == userId &&
+        data.productDocId is string && data.productDocId.size() >= 1 && data.productDocId.size() <= 128 &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 100000 &&
+        data.unitSellPrice is number && data.unitSellPrice >= 0 && data.unitSellPrice <= 10000000 &&
+        data.unitWholesaleCost is number && data.unitWholesaleCost >= 0 && data.unitWholesaleCost <= 10000000 &&
+        data.timestampMillis is int && data.timestampMillis > 0 &&
+        data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 64 &&
+        data.gstRate is number && data.gstRate >= 0 && data.gstRate <= 28 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // 4. Udhari Entry Schema Validator
+    function isValidUdhariEntry(data, userId) {
+      return data.userId == userId &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+        isOptionalString(data, 'mobileNumber', 20) &&
+        isOptionalString(data, 'itemsNote', 500) &&
+        data.totalGiven is number && data.totalGiven >= 0 && data.totalGiven <= 100000000 &&
+        data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= data.totalGiven + 0.01 &&
+        data.lastUpdatedMillis is int && data.lastUpdatedMillis > 0 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // 5. Vyapari Bill Schema Validator
+    function isValidVyapariBill(data, userId) {
+      return data.userId == userId &&
+        data.agencyName is string && data.agencyName.size() >= 1 && data.agencyName.size() <= 120 &&
+        isOptionalString(data, 'contactPhone', 20) &&
+        isOptionalString(data, 'billNumber', 64) &&
+        isOptionalString(data, 'notes', 500) &&
+        data.billDateMillis is int && data.billDateMillis > 0 &&
+        data.dueDateMillis is int && data.dueDateMillis > 0 &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000 &&
+        data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= data.totalAmount + 0.01 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // 6. Restock Reminder Schema Validator
+    function isValidRestockReminder(data, userId) {
+      return data.userId == userId &&
+        data.productDocId is string && data.productDocId.size() >= 1 && data.productDocId.size() <= 128 &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+        data.targetQty is int && data.targetQty >= 1 && data.targetQty <= 100000 &&
+        isOptionalString(data, 'note', 300) &&
+        data.reminderDateMillis is int && data.reminderDateMillis > 0 &&
+        data.status in ['PENDING', 'RESTOCKED'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // Per-shopkeeper isolated subcollections
+    match /users/{userId} {
+
+      match /store_profile/{profileId} {
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(profileId) &&
+          incoming().keys().hasAll(['userId', 'storeName', 'setupCompleted', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'storeName', 'tagline', 'ownerName', 'phoneNumber', 'addressLine1', 'cityPincode', 'gstin', 'upiId', 'openHours', 'receiptFooter', 'setupCompleted', 'createdAt', 'updatedAt']) &&
+          isValidStoreProfile(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(profileId) &&
+          isValidStoreProfile(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['storeName', 'tagline', 'ownerName', 'phoneNumber', 'addressLine1', 'cityPincode', 'gstin', 'upiId', 'openHours', 'receiptFooter', 'setupCompleted', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      match /products/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(productId) &&
+          incoming().keys().hasAll(['userId', 'name', 'category', 'mrp', 'sellPrice', 'wholesaleCost', 'stock', 'minStock', 'gstRate', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'name', 'brand', 'unit', 'category', 'mrp', 'sellPrice', 'wholesaleCost', 'stock', 'minStock', 'dealTag', 'barcode', 'gstRate', 'createdAt', 'updatedAt']) &&
+          isValidProduct(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(productId) &&
+          isValidProduct(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'unit', 'category', 'mrp', 'sellPrice', 'wholesaleCost', 'stock', 'minStock', 'dealTag', 'barcode', 'gstRate', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      match /sales/{saleId} {
+        allow get: if isOwner(userId) && isValidId(saleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(saleId) &&
+          incoming().keys().hasAll(['userId', 'productDocId', 'productName', 'quantity', 'unitSellPrice', 'unitWholesaleCost', 'timestampMillis', 'invoiceNumber', 'gstRate', 'customerName', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'productDocId', 'productName', 'quantity', 'unitSellPrice', 'unitWholesaleCost', 'timestampMillis', 'invoiceNumber', 'gstRate', 'customerName', 'createdAt', 'updatedAt']) &&
+          isValidSale(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(saleId) &&
+          isValidSale(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(saleId);
+      }
+
+      match /udhari_entries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(entryId) &&
+          incoming().keys().hasAll(['userId', 'customerName', 'totalGiven', 'amountPaid', 'lastUpdatedMillis', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'customerName', 'mobileNumber', 'itemsNote', 'totalGiven', 'amountPaid', 'lastUpdatedMillis', 'createdAt', 'updatedAt']) &&
+          isValidUdhariEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(entryId) &&
+          isValidUdhariEntry(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'mobileNumber', 'itemsNote', 'totalGiven', 'amountPaid', 'lastUpdatedMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /vyapari_bills/{billId} {
+        allow get: if isOwner(userId) && isValidId(billId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(billId) &&
+          incoming().keys().hasAll(['userId', 'agencyName', 'billDateMillis', 'dueDateMillis', 'totalAmount', 'amountPaid', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'agencyName', 'contactPhone', 'billNumber', 'billDateMillis', 'dueDateMillis', 'totalAmount', 'amountPaid', 'notes', 'createdAt', 'updatedAt']) &&
+          isValidVyapariBill(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(billId) &&
+          isValidVyapariBill(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['agencyName', 'contactPhone', 'billNumber', 'billDateMillis', 'dueDateMillis', 'totalAmount', 'amountPaid', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(billId);
+      }
+
+      match /restock_reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidId(reminderId) &&
+          incoming().keys().hasAll(['userId', 'productDocId', 'productName', 'targetQty', 'reminderDateMillis', 'status', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'productDocId', 'productName', 'targetQty', 'note', 'reminderDateMillis', 'status', 'createdAt', 'updatedAt']) &&
+          isValidRestockReminder(incoming(), userId);
+        allow update: if isOwner(userId) &&
+          isValidId(reminderId) &&
+          isValidRestockReminder(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['productName', 'targetQty', 'note', 'reminderDateMillis', 'status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+    }
+  }
+}

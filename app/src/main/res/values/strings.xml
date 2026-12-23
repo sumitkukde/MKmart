@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">MKmart</string>
+    <string name="app_subtitle">Vyapar Cloud</string>
+    <string name="mode_storefront">Storefront</string>
+    <string name="mode_admin">Shop Admin</string>
+    <string name="search_products_hint">Search atta, oil, LED bulb, detergent...</string>
+    <string name="hero_badge">SMART SAVINGS &amp; FRESH STOCK</string>
+    <string name="hero_title">Your Everyday\nSuperMart</string>
+    <string name="hero_subtitle">DMart &amp; Reliance Smart style deals, live inventory &amp; instant WhatsApp ordering.</string>
+    <string name="tab_inventory">Inventory</string>
+    <string name="tab_billing">POS &amp; P&amp;L</string>
+    <string name="tab_udhari">Udhari</string>
+    <string name="tab_vyapari">Vyapari</string>
+    <string name="action_backup">Backup</string>
+    <string name="action_restore">Restore</string>
+    <string name="cart_title">Your Shopping Cart</string>
+    <string name="send_whatsapp_order">Send Order on WhatsApp</string>
+    <string name="copy_wholesale_order">Copy Wholesale Order List</string>
+    <string name="add_new_product">Add New Product</string>
+    <string name="add_udhari">+ Add Udhari</string>
+    <string name="record_payment">Record Payment</string>
+    <string name="send_whatsapp_reminder">WhatsApp Reminder</string>
+    <string name="add_vyapari_bill">+ Add Supplier Bill</string>
+    <string name="scan_barcode">Scan Barcode</string>
+    <string name="download_pdf_receipt">Download PDF Receipt</string>
+    <string name="export_gst_csv">Export GST CSV</string>
+    <string name="reports_invoices_title">Reports &amp; Invoices</string>
+</resources>

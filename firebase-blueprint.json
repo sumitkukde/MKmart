@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "StoreProfile": {
+      "title": "StoreProfile",
+      "description": "Shop identity, address, tax metadata, and onboarding status for a shopkeeper account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "storeName": { "type": "string", "description": "Display name of the shop (1-80 chars)." },
+        "tagline": { "type": "string", "description": "Short storefront tagline." },
+        "ownerName": { "type": "string", "description": "Shopkeeper owner name." },
+        "phoneNumber": { "type": "string", "description": "10-digit WhatsApp/contact phone number." },
+        "addressLine1": { "type": "string", "description": "Street/building/shop number address." },
+        "cityPincode": { "type": "string", "description": "City, state, and pincode." },
+        "gstin": { "type": "string", "description": "Optional GST identification number." },
+        "upiId": { "type": "string", "description": "Optional UPI payment ID." },
+        "openHours": { "type": "string", "description": "Daily shop opening hours." },
+        "receiptFooter": { "type": "string", "description": "Custom note printed on PDF receipts." },
+        "setupCompleted": { "type": "boolean", "description": "Whether initial shop setup is finished." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "storeName", "setupCompleted", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory catalog item for a shopkeeper's store.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Product name." },
+        "brand": { "type": "string", "description": "Brand name." },
+        "unit": { "type": "string", "description": "Pack size / unit." },
+        "category": { "type": "string", "description": "Product category display name." },
+        "mrp": { "type": "number", "description": "Maximum Retail Price in INR." },
+        "sellPrice": { "type": "number", "description": "Selling price in INR." },
+        "wholesaleCost": { "type": "number", "description": "Wholesale purchase cost in INR." },
+        "stock": { "type": "integer", "description": "Current stock count (>= 0)." },
+        "minStock": { "type": "integer", "description": "Minimum stock alert threshold (>= 1)." },
+        "dealTag": { "type": "string", "description": "Optional deal badge label." },
+        "barcode": { "type": "string", "description": "Optional EAN-13/UPC barcode." },
+        "gstRate": { "type": "number", "description": "GST rate percentage (0-28)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "name", "category", "mrp", "sellPrice", "wholesaleCost", "stock", "minStock", "gstRate", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Counter billing line item recorded for P&L and GST reporting.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "productDocId": { "type": "string", "description": "Referenced Firestore product document ID." },
+        "productName": { "type": "string", "description": "Product name snapshot at sale time." },
+        "quantity": { "type": "integer", "description": "Units sold (>= 1)." },
+        "unitSellPrice": { "type": "number", "description": "Unit sell price in INR." },
+        "unitWholesaleCost": { "type": "number", "description": "Unit wholesale cost in INR." },
+        "timestampMillis": { "type": "integer", "description": "Sale epoch millis." },
+        "invoiceNumber": { "type": "string", "description": "Invoice identifier." },
+        "gstRate": { "type": "number", "description": "GST rate percentage (0-28)." },
+        "customerName": { "type": "string", "description": "Customer display name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "productDocId", "productName", "quantity", "unitSellPrice", "unitWholesaleCost", "timestampMillis", "invoiceNumber", "gstRate", "customerName", "createdAt", "updatedAt"]
+    },
+    "UdhariEntry": {
+      "title": "UdhariEntry",
+      "description": "Customer credit/lending ledger record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "customerName": { "type": "string", "description": "Customer name." },
+        "mobileNumber": { "type": "string", "description": "Customer phone digits." },
+        "itemsNote": { "type": "string", "description": "Description of credit items." },
+        "totalGiven": { "type": "number", "description": "Total credit amount given in INR." },
+        "amountPaid": { "type": "number", "description": "Amount repaid in INR." },
+        "lastUpdatedMillis": { "type": "integer", "description": "Last ledger update epoch millis." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "customerName", "totalGiven", "amountPaid", "lastUpdatedMillis", "createdAt", "updatedAt"]
+    },
+    "VyapariBill": {
+      "title": "VyapariBill",
+      "description": "Wholesale supplier/distributor invoice record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "agencyName": { "type": "string", "description": "Wholesale distributor/agency name." },
+        "contactPhone": { "type": "string", "description": "Supplier contact phone." },
+        "billNumber": { "type": "string", "description": "Supplier bill number." },
+        "billDateMillis": { "type": "integer", "description": "Bill date epoch millis." },
+        "dueDateMillis": { "type": "integer", "description": "Payment due date epoch millis." },
+        "totalAmount": { "type": "number", "description": "Total bill amount in INR." },
+        "amountPaid": { "type": "number", "description": "Amount paid so far in INR." },
+        "notes": { "type": "string", "description": "Notes on supplied lot." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "agencyName", "billDateMillis", "dueDateMillis", "totalAmount", "amountPaid", "createdAt", "updatedAt"]
+    },
+    "RestockReminder": {
+      "title": "RestockReminder",
+      "description": "Scheduled reminder to restore/restock an inventory item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "productDocId": { "type": "string", "description": "Product document ID to restock." },
+        "productName": { "type": "string", "description": "Product name." },
+        "targetQty": { "type": "integer", "description": "Quantity to restock (>= 1)." },
+        "note": { "type": "string", "description": "Supplier or reminder note." },
+        "reminderDateMillis": { "type": "integer", "description": "Target reminder date epoch millis." },
+        "status": { "type": "string", "enum": ["PENDING", "RESTOCKED"], "description": "Reminder status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "productDocId", "productName", "targetQty", "reminderDateMillis", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/store_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/StoreProfile" },
+      "description": "Per-shopkeeper store profile, full address, GSTIN, and onboarding flag."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Per-shopkeeper product inventory catalog."
+    },
+    "/users/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Per-shopkeeper POS sales line items."
+    },
+    "/users/{userId}/udhari_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/UdhariEntry" },
+      "description": "Per-shopkeeper customer Udhari credit ledger."
+    },
+    "/users/{userId}/vyapari_bills/{billId}": {
+      "schema": { "$ref": "#/entities/VyapariBill" },
+      "description": "Per-shopkeeper wholesale supplier bills."
+    },
+    "/users/{userId}/restock_reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/RestockReminder" },
+      "description": "Per-shopkeeper stock restock reminders."
+    }
+  }
+}
